@@ -102,7 +102,10 @@ window.__bookingsBoot = (function(){
   .ghost.drag{background:var(--field-text);color:#fff;border-style:solid;}
   .now{position:absolute;top:4px;bottom:0;width:0;border-left:2px solid var(--now);pointer-events:none;z-index:0;}
   .now span{position:absolute;top:-2px;left:-1px;transform:translateX(-50%);background:var(--now);color:#fff;font-size:12px;line-height:20px;padding:0 6px;border-radius:3px;}
-  .hint{color:var(--sub);font-size:13px;margin:12px 0 0;}
+  .hint{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 16px;background:var(--tint);border-radius:6px;font-size:15px;font-weight:700;line-height:1.5;}
+  .hint svg{flex:none;color:var(--field-text);}
+  .hint .for-touch{display:none;}
+  @media (hover:none){.hint .for-mouse{display:none;} .hint .for-touch{display:inline;}}
 
   /* ---- 週 ---- */
   .week-grid{display:grid;grid-template-columns:var(--label) repeat(var(--week-cols,5),minmax(120px,1fr));min-width:1016px;}
@@ -196,7 +199,7 @@ window.__bookingsBoot = (function(){
     .week-grid{width:980px;min-width:0;}
     .row-label,.week-row-label{position:sticky;left:0;background:#fff;z-index:3;}
     .row-label b,.week-row-label{font-size:14px;} .row-label span{font-size:12px;}
-    .hint{display:none;}
+    .hint{font-size:14px;padding:9px 12px;margin-bottom:10px;}
     .ledger{padding:26px 0 110px;}
     .ledger-title{font-size:17px;}
     thead{display:none;} table,tbody{display:block;}
@@ -967,7 +970,8 @@ function renderDayBoard(){
   const now = nowMinutes();
   const isPast = b => currentDate < todayStr() || (isToday && toMinutes(b.end) <= now);
 
-  let html = `<div class="board-scroll"><div class="day"><div class="hours">`;
+  let html = `<p class="hint"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5l12.5 6-5.3 1.9L9 15.8z"/></svg><span class="for-mouse">空いている時間をクリック、またはドラッグすると、その時間で予約できます</span><span class="for-touch">空いている時間をタップして予約できます</span></p>
+    <div class="board-scroll"><div class="day"><div class="hours">`;
   for(let h = DAY_START; h < DAY_END; h++){
     // 現在時刻の札と重なる目盛りは出さない
     if(isToday && now >= S && now < DAY_END*60 && now - h*60 > -25 && now - h*60 < 50) continue;
@@ -1000,7 +1004,7 @@ function renderDayBoard(){
     const p = (now - S) / totalMin;
     html += `<div class="now" style="left:calc(var(--label) + (100% - var(--label)) * ${p})"><span class="num">${dispTime(hhmm(now))}</span></div>`;
   }
-  html += `</div></div><p class="hint">空いている時間をクリック、またはドラッグすると、その時間で予約できます。</p>`;
+  html += `</div></div>`;
   board.innerHTML = html;
 
   // 狭い画面では、いまの時刻が見える位置から始める
